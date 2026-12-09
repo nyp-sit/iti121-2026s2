@@ -144,151 +144,330 @@
 
         // Recognize pose
         //
+        // async function recognizePose()
+        // {
+        //     if (posemodel == null || webcamStarted == false)
+        //     {
+        //         // The Posenet model or the camera is not ready,
+        //         // so return.
+        //         //
+        //         window.setTimeout(recognizePose, 50);
+        //         return;
+        //     }
+
+        //     // call the Tensorflow pose estimation 
+        //     //
+        //     const pose = await posemodel.estimateSinglePose(video, {
+        //         flipHorizontal: false
+        //     });
+
+        //     // Draw dots on the video to show the identified joints
+        //     //
+        //     var dots = document.getElementById('dots');
+        //     var nodes = []
+        //     for (var i = 0; i < dots.childNodes.length; i++)
+        //         if (dots.childNodes[i].tagName == "DIV")
+        //             nodes.push(dots.childNodes[i]);
+
+        //     pose.keypoints.forEach(function(item, index) {
+        //         if (item.score >= 0.5)
+        //         {
+        //             nodes[index].style.display = '';
+        //             nodes[index].style.left = item.position.x;
+        //             nodes[index].style.top = item.position.y;
+        //         }
+        //         else
+        //         {
+        //             nodes[index].style.display = 'none';
+        //             nodes[index].style.left = 0;
+        //             nodes[index].style.top = 0;
+        //         }
+        //     });
+
+        //     // normalize the x,y
+        //     //
+        //     var neckx = 0;
+        //     var necky = 0;
+        //     var theight = 1;
+
+        //     // find the midpoint (neck joint) of the left/right shoulder joints.
+        //     //
+        //     if (pose.keypoints[5].score >= 0.1 && pose.keypoints[6].score >= 0.1)  // left/right shoulder
+        //     {
+        //         // estimate the neck position as the midpoint of the left/right shoulders
+        //         //
+        //         neckx = (pose.keypoints[5].position.x + pose.keypoints[6].position.x) / 2;
+        //         necky = (pose.keypoints[5].position.y + pose.keypoints[6].position.y) / 2;
+        //     }
+            
+        //     // estimate the torso height
+        //     //
+        //     if (neckx != 0 && necky != 0)
+        //     {
+        //         if (pose.keypoints[11].score >= 0.1)
+        //         {
+        //             // estimate the torso height from the neck to the left hip
+        //             theight = computeLength(pose.keypoints[11].position.x, pose.keypoints[11].position.y, neckx, necky);
+        //         }
+        //         else if (pose.keypoints[12].score >= 0.1)
+        //         {
+        //             // estimate the torso height from the neck to the right hip
+        //             theight = computeLength(pose.keypoints[12].position.x, pose.keypoints[12].position.y, neckx, necky);
+        //         }
+
+        //     }
+
+        //     // TODO:
+        //     // Set up the mapping indexes
+        //     //
+        //     var mapping = [0, 15, 14, 17, 16, 5, 2, 6, 3, 7, 4, 11, 8, 12, 9, 13, 10];
+            
+        //     // Insert the 18 keypoints (with x, y coordinates)
+        //     //
+        //     if (neckx == 0 && necky == 0) {
+        //         window.setTimeout(recognizePose, 50);   // no shoulders: skip this frame
+        //         return;
+        //     }
+
+        //     var lastIndex = openPosePoints[0].length
+        //     openPosePoints[0].push([
+        //         0.0, 0.0, 0.0, 0.0, 0.0,   0.0, 0.0, 0.0, 0.0, 
+        //         0.0, 0.0, 0.0, 0.0, 0.0,   0.0, 0.0, 0.0, 0.0, 
+        //         0.0, 0.0, 0.0, 0.0, 0.0,   0.0, 0.0, 0.0, 0.0, 
+        //         0.0, 0.0, 0.0, 0.0, 0.0,   0.0, 0.0, 0.0, 0.0, 
+        //     ])
+
+        //     for (var i = 0; i < pose.keypoints.length; i++)
+        //     {
+        //         if (pose.keypoints[i].score >= 0.1)
+        //         {
+        //             openPosePoints[0][lastIndex][mapping[i] * 2 + 0] = (pose.keypoints[i].position.x - neckx) / theight;
+        //             openPosePoints[0][lastIndex][mapping[i] * 2 + 1] = (pose.keypoints[i].position.y - necky) / theight;
+        //         }
+        //     }
+
+        //     //logDiv.innerHTML = JSON.stringify(pose.keypoints);
+        //     // Uncomment: logDiv.innerHTML = JSON.stringify(openPosePoints);
+        //     //recognizedDiv.innerHTML = "HELLO"
+        //     // TODO:
+        //     // Remove the first (oldest) set of keypoints so that we
+        //     // always maintain a sliding window of the latest 32 keypoints
+        //     //
+        //     if (openPosePoints[0].length > 32)
+        //         openPosePoints[0].splice(0, 1);     
+
+        //     // POST our tensor of 1x32x36 to our AI server.
+        //     //
+        //     if (openPosePoints[0].length == 32)
+        //     {
+        //         //logDiv.innerHTML = JSON.stringify(openPosePoints);
+
+        //         $.ajax({
+        //             type: "POST",
+        //             // TODO:
+        //             // Enter the URL to your API on the web server here
+        //             //
+        //             url: "/predict",
+        //             contentType: "application/json; charset=utf-8",
+        //             data: JSON.stringify({ "instances": openPosePoints }),
+        //             dataType: "text",
+        //             success: function(result)
+        //             {
+        //                 var labels = ["JUMPING", "JUMPING_JACKS", "BOXING", "WAVING_2HANDS", "WAVING_1HAND", "CLAPPING_HANDS"]
+
+        //                 //console.log(result)
+
+        //                 // Once the AI server computes the result,
+        //                 // this function will be executed to display
+        //                 // the best recognized activity.
+        //                 //
+        //                 console.log(result)
+        //                 //var best_class = indexOfMax(result.predictions[0]);
+        //                 //recognizedDiv.innerHTML = labels[best_class] + " " + result.predictions[0][best_class];
+        //                 recognizedDiv.innerHTML = result
+        //                 console.log(result)
+        //             }
+        //         });
+
+        //         //recognizedDiv.innerHTML = labels[argmax] + " " + y1[argmax];
+        //         //console.log(labels[argmax]);
+        //     }            
+
+        //     window.setTimeout(recognizePose, 50);
+        // }
+
+                // Recognize pose
+        //
+        // Self-contained: everything this function needs is defined inside it.
+        // Replace your whole recognizePose() with this one.
+        //
         async function recognizePose()
         {
-            if (posemodel == null || webcamStarted == false)
+            // OpenPose joint names, in OpenPose order (18 joints)
+            var openPoseNames = ["nose", "neck", "rShoulder", "rElbow", "rWrist",
+                                 "lShoulder", "lElbow", "lWrist", "rHip", "rKnee",
+                                 "rAnkle", "lHip", "lKnee", "lAnkle", "rEye",
+                                 "lEye", "rEar", "lEar"];
+
+            // PoseNet ID -> OpenPose ID
+            var mapping = [0, 15, 14, 17, 16, 5, 2, 6, 3, 7, 4, 11, 8, 12, 9, 13, 10];
+
+            // Create the 18 OpenPose markers once, replacing the 17 PoseNet dots
+            // in <div id="dots">. They are cached on the function itself.
+            if (!recognizePose.overlay)
             {
-                // The Posenet model or the camera is not ready,
-                // so return.
-                //
-                window.setTimeout(recognizePose, 50);
-                return;
+                var dots = document.getElementById('dots');
+                dots.innerHTML = "";
+                recognizePose.overlay = [];
+
+                for (var j = 0; j < 18; j++)
+                {
+                    var marker = document.createElement("div");
+                    marker.style.position = "absolute";
+                    marker.style.display = "none";
+                    marker.style.whiteSpace = "nowrap";
+                    marker.style.pointerEvents = "none";
+
+                    var dot = document.createElement("div");
+                    dot.style.width = "8px";
+                    dot.style.height = "8px";
+                    dot.style.borderRadius = "4px";
+                    dot.style.marginLeft = "-4px";
+                    dot.style.marginTop = "-4px";
+                    dot.style.background = (j == 1) ? "red" : "yellow";   // red = estimated neck
+
+                    var label = document.createElement("span");
+                    label.textContent = j;                       // OpenPose ID
+                    label.style.position = "absolute";
+                    label.style.left = "6px";
+                    label.style.top = "-6px";
+                    label.style.font = "bold 11px monospace";
+                    label.style.color = "white";
+                    label.style.background = "rgba(0,0,0,0.6)";
+                    label.style.padding = "0 2px";
+
+                    marker.appendChild(dot);
+                    marker.appendChild(label);
+                    dots.appendChild(marker);
+                    recognizePose.overlay.push({ marker: marker });
+                }
+            }
+            var nodes = recognizePose.overlay;
+
+            function hideOverlay(reason)
+            {
+                for (var j = 0; j < 18; j++)
+                    nodes[j].marker.style.display = "none";
+                logDiv.innerHTML = reason;
             }
 
-            // call the Tensorflow pose estimation 
-            //
-            const pose = await posemodel.estimateSinglePose(video, {
-                flipHorizontal: false
-            });
-
-            // Draw dots on the video to show the identified joints
-            //
-            var dots = document.getElementById('dots');
-            var nodes = []
-            for (var i = 0; i < dots.childNodes.length; i++)
-                if (dots.childNodes[i].tagName == "DIV")
-                    nodes.push(dots.childNodes[i]);
-
-            pose.keypoints.forEach(function(item, index) {
-                if (item.score >= 0.5)
+            try
+            {
+                if (posemodel == null || webcamStarted == false)
                 {
-                    nodes[index].style.display = '';
-                    nodes[index].style.left = item.position.x;
-                    nodes[index].style.top = item.position.y;
+                    // The Posenet model or the camera is not ready yet.
+                    // (finally{} schedules the next attempt)
+                    return;
                 }
+
+                // call the Tensorflow pose estimation
+                const pose = await posemodel.estimateSinglePose(video, {
+                    flipHorizontal: false
+                });
+                var kp = pose.keypoints;
+
+                // Neck = midpoint of the left/right shoulders.
+                // No shoulders -> can't normalize -> skip this frame.
+                if (kp[5].score < 0.1 || kp[6].score < 0.1)
+                {
+                    hideOverlay("Frame skipped: shoulders not detected");
+                    return;
+                }
+                var neckx = (kp[5].position.x + kp[6].position.x) / 2;
+                var necky = (kp[5].position.y + kp[6].position.y) / 2;
+
+                // Torso height = neck to hip (right hip first, same as Python).
+                // No hips -> can't scale -> skip this frame.
+                var theight;
+                if (kp[12].score >= 0.1)
+                    theight = computeLength(kp[12].position.x, kp[12].position.y, neckx, necky);
+                else if (kp[11].score >= 0.1)
+                    theight = computeLength(kp[11].position.x, kp[11].position.y, neckx, necky);
                 else
                 {
-                    nodes[index].style.display = 'none';
-                    nodes[index].style.left = 0;
-                    nodes[index].style.top = 0;
+                    hideOverlay("Frame skipped: hips not detected");
+                    return;
                 }
-            });
-
-            // normalize the x,y
-            //
-            var neckx = 0;
-            var necky = 0;
-            var theight = 1;
-
-            // find the midpoint (neck joint) of the left/right shoulder joints.
-            //
-            if (pose.keypoints[5].score >= 0.1 && pose.keypoints[6].score >= 0.1)  // left/right shoulder
-            {
-                // estimate the neck position as the midpoint of the left/right shoulders
-                //
-                neckx = (pose.keypoints[5].position.x + pose.keypoints[6].position.x) / 2;
-                necky = (pose.keypoints[5].position.y + pose.keypoints[6].position.y) / 2;
-            }
-            
-            // estimate the torso height
-            //
-            if (neckx != 0 && necky != 0)
-            {
-                if (pose.keypoints[11].score >= 0.1)
+                if (!(theight >= 1))      // also catches NaN
                 {
-                    // estimate the torso height from the neck to the left hip
-                    theight = computeLength(pose.keypoints[11].position.x, pose.keypoints[11].position.y, neckx, necky);
+                    hideOverlay("Frame skipped: invalid torso length (" + theight + ")");
+                    return;
                 }
-                else if (pose.keypoints[12].score >= 0.1)
+                logDiv.innerHTML = "";
+
+                // Convert PoseNet's 17 keypoints to OpenPose's 18-keypoint layout
+                // and normalize: (position - neck) / torso height.
+                // Neck (slot 1) and undetected joints stay 0,0.
+                var row = new Array(36).fill(0.0);
+                for (var i = 0; i < kp.length; i++)
                 {
-                    // estimate the torso height from the neck to the right hip
-                    theight = computeLength(pose.keypoints[12].position.x, pose.keypoints[12].position.y, neckx, necky);
-                }
-
-            }
-
-            // TODO:
-            // Set up the mapping indexes
-            //
-            var mapping = [0, 15, 14, 17, 16, 5, 2, 6, 3, 7, 4, 11, 8, 12, 9, 13, 10];
-            
-            // Insert the 18 keypoints (with x, y coordinates)
-            //
-            var lastIndex = openPosePoints[0].length
-            openPosePoints[0].push([
-                0.0, 0.0, 0.0, 0.0, 0.0,   0.0, 0.0, 0.0, 0.0, 
-                0.0, 0.0, 0.0, 0.0, 0.0,   0.0, 0.0, 0.0, 0.0, 
-                0.0, 0.0, 0.0, 0.0, 0.0,   0.0, 0.0, 0.0, 0.0, 
-                0.0, 0.0, 0.0, 0.0, 0.0,   0.0, 0.0, 0.0, 0.0, 
-            ])
-
-            for (var i = 0; i < pose.keypoints.length; i++)
-            {
-                if (pose.keypoints[i].score >= 0.1)
-                {
-                    openPosePoints[0][lastIndex][mapping[i] * 2 + 0] = (pose.keypoints[i].position.x - neckx) / theight;
-                    openPosePoints[0][lastIndex][mapping[i] * 2 + 1] = (pose.keypoints[i].position.y - necky) / theight;
-                }
-            }
-
-            //logDiv.innerHTML = JSON.stringify(pose.keypoints);
-            // Uncomment: logDiv.innerHTML = JSON.stringify(openPosePoints);
-            //recognizedDiv.innerHTML = "HELLO"
-            // TODO:
-            // Remove the first (oldest) set of keypoints so that we
-            // always maintain a sliding window of the latest 32 keypoints
-            //
-            if (openPosePoints[0].length > 32)
-                openPosePoints[0].splice(0, 1);     
-
-            // POST our tensor of 1x32x36 to our AI server.
-            //
-            if (openPosePoints[0].length == 32)
-            {
-                //logDiv.innerHTML = JSON.stringify(openPosePoints);
-
-                $.ajax({
-                    type: "POST",
-                    // TODO:
-                    // Enter the URL to your API on the web server here
-                    //
-                    url: "/predict",
-                    contentType: "application/json; charset=utf-8",
-                    data: JSON.stringify({ "instances": openPosePoints }),
-                    dataType: "text",
-                    success: function(result)
+                    if (kp[i].score >= 0.1)
                     {
-                        var labels = ["JUMPING", "JUMPING_JACKS", "BOXING", "WAVING_2HANDS", "WAVING_1HAND", "CLAPPING_HANDS"]
-
-                        //console.log(result)
-
-                        // Once the AI server computes the result,
-                        // this function will be executed to display
-                        // the best recognized activity.
-                        //
-                        console.log(result)
-                        //var best_class = indexOfMax(result.predictions[0]);
-                        //recognizedDiv.innerHTML = labels[best_class] + " " + result.predictions[0][best_class];
-                        recognizedDiv.innerHTML = result
-                        console.log(result)
+                        row[mapping[i] * 2 + 0] = (kp[i].position.x - neckx) / theight;
+                        row[mapping[i] * 2 + 1] = (kp[i].position.y - necky) / theight;
                     }
-                });
+                }
+                openPosePoints[0].push(row);
 
-                //recognizedDiv.innerHTML = labels[argmax] + " " + y1[argmax];
-                //console.log(labels[argmax]);
-            }            
+                // Draw the OpenPose joints on the video, labelled with their OpenPose ID (red = estimated neck).
+                for (var j = 0; j < 18; j++)
+                    nodes[j].marker.style.display = "none";
 
-            window.setTimeout(recognizePose, 50);
+                nodes[1].marker.style.display = "";          // estimated neck
+                nodes[1].marker.style.left = neckx + "px";
+                nodes[1].marker.style.top = necky + "px";
+
+                for (var i = 0; i < kp.length; i++)
+                {
+                    if (kp[i].score < 0.1)
+                        continue;                             // not detected: no marker
+                    var j = mapping[i];
+                    nodes[j].marker.style.display = "";
+                    nodes[j].marker.style.left = kp[i].position.x + "px";
+                    nodes[j].marker.style.top = kp[i].position.y + "px";
+                }
+
+                // Keep a sliding window of the latest 32 frames
+                if (openPosePoints[0].length > 32)
+                    openPosePoints[0].splice(0, 1);
+
+                // POST the 1x32x36 window to the AI server
+                if (openPosePoints[0].length == 32)
+                {
+                    $.ajax({
+                        type: "POST",
+                        url: "/predict",
+                        contentType: "application/json; charset=utf-8",
+                        data: JSON.stringify({ "instances": openPosePoints }),
+                        dataType: "text",
+                        success: function(result)
+                        {
+                            console.log(result);
+                            recognizedDiv.innerHTML = result;
+                        }
+                    });
+                }
+            }
+            catch (err)
+            {
+                console.log("recognizePose error: " + err);
+                logDiv.innerHTML = "Error: " + err;
+            }
+            finally
+            {
+                // Always schedule the next run so recognition never stops.
+                window.setTimeout(recognizePose, 50);
+            }
         }
 
         window.setTimeout(recognizePose, 50);
