@@ -26,7 +26,8 @@ pip install -r requirements.txt
 
 ## Run the Flask application
 
-Copy the activity_model.pth  into the `app/model` folder of your flask app. While inside the `app` folder, run the flask using the following: 
+You can download the model you trained earlier (activity_model_ts.pt) or use the copy from the github (inside /app/model foledr).  
+Copy the activity_model_ts.pt into the `app/model` folder of your flask app. While inside the `app` folder, run the flask using the following: 
 
 ```
 flask run
