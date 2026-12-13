@@ -20,7 +20,7 @@ conda install pip
 Install the necessary packages using the requirements.txt file. 
 
 ```python
-# inside the git repo iti121-2025s2/L10 directory 
+# inside the git repo iti121-2026s2/L10 directory 
 pip install -r requirements.txt 
 ```
 
